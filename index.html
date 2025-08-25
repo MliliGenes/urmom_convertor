@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TTY Text to C Number Converter</title>
+    
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="A web-based tool with a retro terminal aesthetic to convert short strings (up to 8 characters) into their 64-bit integer representation in C, demonstrating little-endian byte order.">
+    <meta name="keywords" content="C, programming, converter, text to number, long, integer, terminal, tty, little-endian, byte order, code generator, web tool">
+    <meta name="author" content="Gemini AI">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://your-website.com/converter.html"> <!-- TODO: Replace with your final URL -->
+
+    <!-- Favicon Links -->
+    <!-- Embedded SVG Favicon for modern browsers -->
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='10' fill='%231a1a1a'/%3E%3Ctext y='65' x='15' font-family='monospace' font-size='50' fill='%2300ff41'%3E%26gt;_%3C/text%3E%3C/svg%3E">
+
+    <!-- Open Graph Meta Tags (for Facebook, LinkedIn, etc.) -->
+    <meta property="og:title" content="TTY Text to C Number Converter">
+    <meta property="og:description" content="Convert text to 64-bit C long integers with a retro terminal interface.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://your-website.com/converter.html"> <!-- TODO: Replace with your final URL -->
+    <meta property="og:image" content="https://your-website.com/social-preview.png"> <!-- TODO: Replace with a URL to your preview image (1200x630px recommended) -->
+    <meta property="og:site_name" content="Web Tools">
+
+    <!-- Twitter Card Meta Tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="TTY Text to C Number Converter">
+    <meta name="twitter:description" content="Convert text to 64-bit C long integers with a retro terminal interface.">
+    <meta name="twitter:image" content="https://your-website.com/social-preview.png"> <!-- TODO: Replace with a URL to your preview image -->
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --background: #1a1a1a;
+            --foreground: #00ff41;
+            --glow: rgba(0, 255, 65, 0.2);
+            --scanline: rgba(0, 0, 0, 0.3);
+            --noise: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIj48ZmlsdGVyIGlkPSJub2lzZSI+PGZlVHVyYnVsZW5jZSB0eXBlPSJmcmFjdGFsTm9pc2UiIGJhc2VGcmVxdWVuY3k9IjAuNjUiIG51bU9jdGF2ZXM9IjMiIHN0aXRjaFRpbGVzPSJzdGl0Y2giLz48L2ZpbHRlcj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZHT0IjEwMCUiIGZpbHRlcj0idXJsKCNub2lzZSkiIG9wYWNpdHk9IjAuMDMiLz48L3N2Zz4=');
+        }
+
+        body {
+            font-family: 'VT323', monospace;
+            background-color: var(--background);
+            color: var(--foreground);
+            text-shadow: 0 0 5px var(--glow);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-size: 1.2em;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: var(--noise);
+            pointer-events: none;
+            z-index: 1000;
+        }
+        
+        body::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(0deg, var(--scanline), var(--scanline) 1px, transparent 1px, transparent 2px);
+            pointer-events: none;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            border: 2px solid var(--foreground);
+            padding: 20px 30px;
+            border-radius: 5px;
+            box-shadow: 0 0 20px var(--glow), inset 0 0 15px var(--glow);
+            position: relative;
+            background: rgba(26, 26, 26, 0.8);
+            backdrop-filter: blur(5px);
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--foreground);
+            padding-bottom: 15px;
+        }
+        
+        h1 {
+            color: var(--foreground);
+            text-align: center;
+            font-size: 2.5em;
+            margin: 0;
+            font-weight: 400;
+            animation: flicker 1.5s infinite alternate;
+        }
+        
+        .header .icon {
+            font-size: 2.5em;
+            margin-right: 15px;
+            animation: flicker 1.7s infinite alternate;
+        }
+
+        @keyframes flicker {
+          0%, 100% { opacity: 1; text-shadow: 0 0 5px var(--glow); }
+          50% { opacity: 0.8; text-shadow: 0 0 8px var(--glow); }
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+        }
+        
+        .prompt {
+            margin-right: 10px;
+        }
+
+        input[type="text"] {
+            background: transparent;
+            border: none;
+            color: var(--foreground);
+            font-family: 'Roboto Mono', monospace;
+            font-size: 1.1em;
+            width: 100%;
+            padding: 5px 0;
+            text-shadow: 0 0 5px var(--glow);
+            caret-color: var(--foreground);
+        }
+        
+        input[type="text"]:focus {
+            outline: none;
+            animation: blink-cursor 1s step-end infinite;
+        }
+
+        @keyframes blink-cursor {
+          from, to { box-shadow: none; }
+          50% { box-shadow: 2px 0 0 var(--foreground); }
+        }
+
+        input[type="text"]::placeholder {
+            color: var(--foreground);
+            opacity: 0.5;
+        }
+
+        .result-block, .hex-breakdown, .code-block, .warning {
+            border: 1px dashed var(--foreground);
+            padding: 15px;
+            margin: 20px 0;
+            font-family: 'Roboto Mono', monospace;
+        }
+
+        .result-block strong, .hex-breakdown strong, .code-block strong, .warning strong {
+            font-weight: 700;
+            color: var(--foreground);
+        }
+
+        .char-box {
+            display: inline-block;
+            margin: 5px;
+            padding: 5px 10px;
+            border: 1px solid var(--foreground);
+            background: rgba(0, 255, 65, 0.1);
+        }
+
+        .code-block {
+            background: rgba(0, 255, 65, 0.05);
+            white-space: pre-wrap;
+            line-height: 1.6;
+        }
+
+        .warning {
+            border-color: #ff4141;
+            color: #ff4141;
+            text-shadow: 0 0 5px rgba(255, 65, 65, 0.5);
+        }
+        
+        .warning strong {
+            color: #ff4141;
+        }
+
+        .warning ul {
+            list-style-type: none;
+            padding-left: 0;
+            margin-top: 10px;
+        }
+
+        .warning li::before {
+            content: '> ';
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <i class="fas fa-terminal icon"></i>
+            <h1>TTY Converter</h1>
+        </div>
+        
+        <div class="input-group">
+            <label for="textInput">Enter text (max 8 chars):</label>
+            <div class="input-wrapper">
+                <span class="prompt">C:\></span>
+                <input type="text" id="textInput" placeholder="urmom" maxlength="8" autocomplete="off" spellcheck="false">
+            </div>
+        </div>
+        
+        <div id="result" style="display: none;">
+            <div class="result-block">
+                <strong>Decimal:</strong> <span id="decimalResult"></span><br>
+                <strong>Hex:</strong> <span id="hexResult"></span>
+            </div>
+            
+            <div class="hex-breakdown">
+                <strong>Character Breakdown (Little-Endian):</strong><br>
+                <div id="charBreakdown"></div>
+            </div>
+            
+            <div class="code-block">
+<pre><strong>// C Code Example</strong>
+#include &lt;stdio.h&gt;
+
+int main()
+{
+    long x = <span id="codeNumber"></span>;
+    puts((void *)&x);
+    return (0);
+}</pre>
+            </div>
+        </div>
+        
+        <div class="warning" id="warning" style="display: none;">
+            <strong><i class="fas fa-exclamation-triangle"></i> WARNING: SYSTEM-DEPENDENT</strong>
+            <ul>
+                <li>Little-endian byte order assumed.</li>
+                <li>Sizeof(long) must be 8 bytes.</li>
+                <li>Input cannot contain null bytes.</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const textInput = document.getElementById('textInput');
+        const result = document.getElementById('result');
+        const warning = document.getElementById('warning');
+        const decimalResult = document.getElementById('decimalResult');
+        const hexResult = document.getElementById('hexResult');
+        const charBreakdown = document.getElementById('charBreakdown');
+        const codeNumber = document.getElementById('codeNumber');
+
+        textInput.addEventListener('input', function() {
+            const text = this.value;
+            
+            if (text.length === 0) {
+                result.style.display = 'none';
+                warning.style.display = 'none';
+                return;
+            }
+
+            if (text.length > 8) {
+                warning.style.display = 'block';
+                result.style.display = 'none';
+                return;
+            }
+
+            if (text.includes('\0')) {
+                warning.style.display = 'block';
+                result.style.display = 'none';
+                return;
+            }
+
+            let number = 0n;
+            let breakdown = '';
+            
+            // Build the number by placing each character in the correct byte position (Little-Endian)
+            for (let i = 0; i < text.length; i++) {
+                const charCode = text.charCodeAt(i);
+                number += BigInt(charCode) << BigInt(i * 8);
+            }
+            
+            const hexStr = number.toString(16).toUpperCase().padStart(text.length * 2, '0');
+            
+            for (let i = 0; i < text.length; i++) {
+                const char = text[i];
+                const code = char.charCodeAt(0);
+                breakdown += `<span class="char-box">'${char}'=0x${code.toString(16).toUpperCase().padStart(2, '0')}</span>`;
+            }
+            
+            decimalResult.textContent = number.toString();
+            hexResult.textContent = '0x' + hexStr;
+            charBreakdown.innerHTML = breakdown;
+            codeNumber.textContent = number.toString() + 'L';
+            
+            result.style.display = 'block';
+            warning.style.display = 'block';
+        });
+
+        // Initialize with a default value on page load
+        textInput.value = 'urmom';
+        textInput.dispatchEvent(new Event('input'));
+    </script>
+</body>
+</html>
