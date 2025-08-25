@@ -1,43 +1,50 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TTY Text to C Number Converter</title>
-    
+
     <!-- SEO Meta Tags -->
-    <meta name="description" content="A web-based tool with a retro terminal aesthetic to convert short strings (up to 8 characters) into their 64-bit integer representation in C, demonstrating little-endian byte order.">
-    <meta name="keywords" content="C, programming, converter, text to number, long, integer, terminal, tty, little-endian, byte order, code generator, web tool">
+    <meta name="description"
+        content="A web-based tool with a retro terminal aesthetic to convert short strings (up to 8 characters) into their 64-bit integer representation in C, demonstrating little-endian byte order.">
+    <meta name="keywords"
+        content="C, programming, converter, text to number, long, integer, terminal, tty, little-endian, byte order, code generator, web tool">
     <meta name="author" content="Gemini AI">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://urmom-convertor.vercel.app/"> <!-- TODO: Replace with your final URL -->
 
     <!-- Favicon Links -->
     <!-- Embedded SVG Favicon for modern browsers -->
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='10' fill='%231a1a1a'/%3E%3Ctext y='65' x='15' font-family='monospace' font-size='50' fill='%2300ff41'%3E%26gt;_%3C/text%3E%3C/svg%3E">
+    <link rel="icon"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='10' fill='%231a1a1a'/%3E%3Ctext y='65' x='15' font-family='monospace' font-size='50' fill='%2300ff41'%3E%26gt;_%3C/text%3E%3C/svg%3E">
 
     <!-- Open Graph Meta Tags (for Facebook, LinkedIn, etc.) -->
     <meta property="og:title" content="TTY Text to C Number Converter">
     <meta property="og:description" content="Convert text to 64-bit C long integers with a retro terminal interface.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://urmom-convertor.vercel.app/"> <!-- TODO: Replace with your final URL -->
-    <meta property="og:image" content="https://urmom-convertor.vercel.app/preview.png"> <!-- TODO: Replace with a URL to your preview image (1200x630px recommended) -->
+    <meta property="og:image" content="https://urmom-convertor.vercel.app/preview.png">
+    <!-- TODO: Replace with a URL to your preview image (1200x630px recommended) -->
     <meta property="og:site_name" content="Web Tools">
 
     <!-- Twitter Card Meta Tags -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="TTY Text to C Number Converter">
     <meta name="twitter:description" content="Convert text to 64-bit C long integers with a retro terminal interface.">
-    <meta name="twitter:image" content="https://urmom-convertor.vercel.app/preview.png"> <!-- TODO: Replace with a URL to your preview image -->
-    
+    <meta name="twitter:image" content="https://urmom-convertor.vercel.app/preview.png">
+    <!-- TODO: Replace with a URL to your preview image -->
+
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=VT323&family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
-    
+    <link href="https://fonts.googleapis.com/css2?family=VT323&family=Roboto+Mono:wght@400;700&display=swap"
+        rel="stylesheet">
+
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
+
     <style>
         :root {
             --background: #1a1a1a;
@@ -80,7 +87,29 @@
             pointer-events: none;
             z-index: 1000;
         }
-        
+
+        @keyframes subtle-flicker {
+
+            0%,
+            100% {
+                text-shadow: 0 0 5px var(--glow), 0 0 10px var(--glow);
+            }
+
+            50% {
+                text-shadow: 0 0 2px var(--glow), 0 0 8px var(--glow);
+            }
+        }
+
+        @keyframes scanline-scroll {
+            0% {
+                background-position: 0 0;
+            }
+
+            100% {
+                background-position: 0 100%;
+            }
+        }
+
         body::after {
             content: "";
             position: absolute;
@@ -90,6 +119,7 @@
             height: 100%;
             background: repeating-linear-gradient(0deg, var(--scanline), var(--scanline) 1px, transparent 1px, transparent 2px);
             pointer-events: none;
+            animation: scanline-scroll 20s linear infinite;
         }
 
         .container {
@@ -111,7 +141,7 @@
             border-bottom: 2px solid var(--foreground);
             padding-bottom: 15px;
         }
-        
+
         h1 {
             color: var(--foreground);
             text-align: center;
@@ -120,7 +150,13 @@
             font-weight: 400;
             animation: flicker 1.5s infinite alternate;
         }
-        
+
+        h1,
+        .prompt,
+        strong {
+            animation: subtle-flicker 3s infinite alternate;
+        }
+
         .header .icon {
             font-size: 2.5em;
             margin-right: 15px;
@@ -128,14 +164,23 @@
         }
 
         @keyframes flicker {
-          0%, 100% { opacity: 1; text-shadow: 0 0 5px var(--glow); }
-          50% { opacity: 0.8; text-shadow: 0 0 8px var(--glow); }
+
+            0%,
+            100% {
+                opacity: 1;
+                text-shadow: 0 0 5px var(--glow);
+            }
+
+            50% {
+                opacity: 0.8;
+                text-shadow: 0 0 8px var(--glow);
+            }
         }
 
         .input-group {
             margin-bottom: 25px;
         }
-        
+
         label {
             display: block;
             margin-bottom: 8px;
@@ -146,7 +191,7 @@
             display: flex;
             align-items: center;
         }
-        
+
         .prompt {
             margin-right: 10px;
         }
@@ -162,18 +207,27 @@
             text-shadow: 0 0 5px var(--glow);
             caret-color: var(--foreground);
         }
-        
+
         input[type="text"]:focus {
             outline: none;
             animation: blink-cursor 1s step-end infinite;
         }
 
         @keyframes blink-cursor {
-          from, to { box-shadow: none; }
-          50% { box-shadow: 2px 0 0 var(--foreground); }
+
+            from,
+            to {
+                box-shadow: none;
+            }
+
+            50% {
+                box-shadow: 2px 0 0 var(--foreground);
+            }
         }
 
-        .result-block, .hex-breakdown, .warning {
+        .result-block,
+        .hex-breakdown,
+        .warning {
             border: 1px dashed var(--foreground);
             padding: 15px;
             margin: 20px 0;
@@ -209,7 +263,7 @@
             margin: 20px 0;
             font-family: 'Roboto Mono', monospace;
         }
-        
+
         /* Override Prism's default theme to match our TTY vibe */
         pre[class*="language-"] {
             background: rgba(0, 255, 65, 0.05) !important;
@@ -219,24 +273,73 @@
             padding: 20px !important;
         }
 
-        code[class*="language-"], pre[class*="language-"] {
+        code[class*="language-"],
+        pre[class*="language-"] {
             color: var(--foreground);
             text-shadow: 0 0 2px var(--glow);
             font-size: 1em;
         }
-        
-        .token.comment { color: var(--comment) !important; }
-        .token.prolog, .token.doctype, .token.cdata { color: var(--comment); }
-        .token.punctuation { color: var(--foreground); }
-        .token.property, .token.tag, .token.boolean, .token.number, .token.constant, .token.symbol, .token.deleted { color: var(--number); }
-        .token.selector, .token.attr-name, .token.string, .token.char, .token.builtin, .token.inserted { color: var(--string); }
-        .token.operator, .token.entity, .token.url, .language-css .token.string, .style .token.string { color: var(--keyword); }
-        .token.atrule, .token.attr-value, .token.keyword { color: var(--keyword); }
-        .token.function, .token.class-name { color: var(--function); }
-        .token.reg, .token.important, .token.variable { color: var(--type); }
+
+        .token.comment {
+            color: var(--comment) !important;
+        }
+
+        .token.prolog,
+        .token.doctype,
+        .token.cdata {
+            color: var(--comment);
+        }
+
+        .token.punctuation {
+            color: var(--foreground);
+        }
+
+        .token.property,
+        .token.tag,
+        .token.boolean,
+        .token.number,
+        .token.constant,
+        .token.symbol,
+        .token.deleted {
+            color: var(--number);
+        }
+
+        .token.selector,
+        .token.attr-name,
+        .token.string,
+        .token.char,
+        .token.builtin,
+        .token.inserted {
+            color: var(--string);
+        }
+
+        .token.operator,
+        .token.entity,
+        .token.url,
+        .language-css .token.string,
+        .style .token.string {
+            color: var(--keyword);
+        }
+
+        .token.atrule,
+        .token.attr-value,
+        .token.keyword {
+            color: var(--keyword);
+        }
+
+        .token.function,
+        .token.class-name {
+            color: var(--function);
+        }
+
+        .token.reg,
+        .token.important,
+        .token.variable {
+            color: var(--type);
+        }
 
         /* Style the copy button from the Prism plugin */
-        div.code-toolbar > .toolbar .toolbar-item > button {
+        div.code-toolbar>.toolbar .toolbar-item>button {
             font-family: 'VT323', monospace;
             background: var(--background);
             color: var(--foreground);
@@ -249,45 +352,46 @@
             font-size: 1.1em;
         }
 
-        div.code-toolbar > .toolbar .toolbar-item > button:hover {
+        div.code-toolbar>.toolbar .toolbar-item>button:hover {
             background: var(--foreground);
             color: var(--background);
             text-shadow: none;
         }
-
     </style>
 </head>
+
 <body>
     <div class="container">
         <div class="header">
             <i class="fas fa-terminal icon"></i>
             <h1>TTY Converter</h1>
         </div>
-        
+
         <div class="input-group">
             <label for="textInput">Enter text (max 8 chars):</label>
             <div class="input-wrapper">
                 <span class="prompt">C:\></span>
-                <input type="text" id="textInput" placeholder="urmom" maxlength="8" autocomplete="off" spellcheck="false">
+                <input type="text" id="textInput" placeholder="urmom" maxlength="8" autocomplete="off"
+                    spellcheck="false">
             </div>
         </div>
-        
+
         <div id="result" style="display: none;">
             <div class="result-block">
                 <strong>Decimal:</strong> <span id="decimalResult"></span><br>
                 <strong>Hex:</strong> <span id="hexResult"></span>
             </div>
-            
+
             <div class="hex-breakdown">
                 <strong>Character Breakdown (Little-Endian):</strong><br>
                 <div id="charBreakdown"></div>
             </div>
-            
+
             <div class="code-block">
                 <pre class="language-c"><code id="codeOutput"></code></pre>
             </div>
         </div>
-        
+
         <div class="warning" id="warning" style="display: none;">
             <strong><i class="fas fa-exclamation-triangle"></i> WARNING: SYSTEM-DEPENDENT</strong>
             <ul>
@@ -300,11 +404,13 @@
 
     <!-- Prism.js Core & Components -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
-    
+    <script
+        src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+
     <!-- Prism.js Toolbar and Copy-to-Clipboard Plugin -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/toolbar/prism-toolbar.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+    <script
+        src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
 
 
     <script>
@@ -331,24 +437,24 @@
 
             let number = 0n;
             let breakdown = '';
-            
+
             for (let i = 0; i < text.length; i++) {
                 const charCode = text.charCodeAt(i);
                 number += BigInt(charCode) << BigInt(i * 8);
             }
-            
+
             const hexStr = number.toString(16).toUpperCase().padStart(text.length * 2, '0');
-            
+
             for (let i = 0; i < text.length; i++) {
                 const char = text[i];
                 const code = char.charCodeAt(0);
                 breakdown += `<span class="char-box">'${char}'=0x${code.toString(16).toUpperCase().padStart(2, '0')}</span>`;
             }
-            
+
             decimalResult.textContent = number.toString();
             hexResult.textContent = '0x' + hexStr;
             charBreakdown.innerHTML = breakdown;
-            
+
             // Generate the C code string
             const cCode = `// C Code Example
 #include <stdio.h>
@@ -361,13 +467,13 @@ int main()
     puts((void *)&x);
     return (0);
 }`;
-            
+
             // Update the code block's content
             codeOutput.textContent = cCode;
-            
+
             // Re-highlight the block with Prism
             Prism.highlightElement(codeOutput);
-            
+
             result.style.display = 'block';
             warning.style.display = 'block';
         }
@@ -380,4 +486,5 @@ int main()
         updateConverter(initialValue);
     </script>
 </body>
+
 </html>
