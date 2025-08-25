@@ -42,6 +42,12 @@
         :root {
             --background: #1a1a1a;
             --foreground: #00ff41;
+            --comment: #6c7986;
+            --keyword: #ff79c6;
+            --function: #50fa7b;
+            --number: #bd93f9;
+            --string: #f1fa8c;
+            --type: #8be9fd;
             --glow: rgba(0, 255, 65, 0.2);
             --scanline: rgba(0, 0, 0, 0.3);
             --noise: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIj48ZmlsdGVyIGlkPSJub2lzZSI+PGZlVHVyYnVsZW5jZSB0eXBlPSJmcmFjdGFsTm9pc2UiIGJhc2VGcmVxdWVuY3k9IjAuNjUiIG51bU9jdGF2ZXM9IjMiIHN0aXRjaFRpbGVzPSJzdGl0Y2giLz48L2ZpbHRlcj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZHT0IjEwMCUiIGZpbHRlcj0idXJsKCNub2lzZSkiIG9wYWNpdHk9IjAuMDMiLz48L3N2Zz4=');
@@ -60,7 +66,7 @@
             min-height: 100vh;
             font-size: 1.2em;
             position: relative;
-            overflow: hidden;
+            overflow-x: hidden;
         }
 
         body::before {
@@ -93,7 +99,6 @@
             padding: 20px 30px;
             border-radius: 5px;
             box-shadow: 0 0 20px var(--glow), inset 0 0 15px var(--glow);
-            position: relative;
             background: rgba(26, 26, 26, 0.8);
             backdrop-filter: blur(5px);
         }
@@ -168,21 +173,11 @@
           50% { box-shadow: 2px 0 0 var(--foreground); }
         }
 
-        input[type="text"]::placeholder {
-            color: var(--foreground);
-            opacity: 0.5;
-        }
-
-        .result-block, .hex-breakdown, .code-block, .warning {
+        .result-block, .hex-breakdown, .warning {
             border: 1px dashed var(--foreground);
             padding: 15px;
             margin: 20px 0;
             font-family: 'Roboto Mono', monospace;
-        }
-
-        .result-block strong, .hex-breakdown strong, .code-block strong, .warning strong {
-            font-weight: 700;
-            color: var(--foreground);
         }
 
         .char-box {
@@ -193,20 +188,10 @@
             background: rgba(0, 255, 65, 0.1);
         }
 
-        .code-block {
-            background: rgba(0, 255, 65, 0.05);
-            white-space: pre-wrap;
-            line-height: 1.6;
-        }
-
         .warning {
             border-color: #ff4141;
             color: #ff4141;
             text-shadow: 0 0 5px rgba(255, 65, 65, 0.5);
-        }
-        
-        .warning strong {
-            color: #ff4141;
         }
 
         .warning ul {
@@ -218,6 +203,58 @@
         .warning li::before {
             content: '> ';
         }
+
+        /* --- Prism.js & Code Block Customization --- */
+        .code-block {
+            margin: 20px 0;
+            font-family: 'Roboto Mono', monospace;
+        }
+        
+        /* Override Prism's default theme to match our TTY vibe */
+        pre[class*="language-"] {
+            background: rgba(0, 255, 65, 0.05) !important;
+            border: 1px dashed var(--foreground) !important;
+            border-radius: 0;
+            text-shadow: none !important;
+            padding: 20px !important;
+        }
+
+        code[class*="language-"], pre[class*="language-"] {
+            color: var(--foreground);
+            text-shadow: 0 0 2px var(--glow);
+            font-size: 1em;
+        }
+        
+        .token.comment { color: var(--comment) !important; }
+        .token.prolog, .token.doctype, .token.cdata { color: var(--comment); }
+        .token.punctuation { color: var(--foreground); }
+        .token.property, .token.tag, .token.boolean, .token.number, .token.constant, .token.symbol, .token.deleted { color: var(--number); }
+        .token.selector, .token.attr-name, .token.string, .token.char, .token.builtin, .token.inserted { color: var(--string); }
+        .token.operator, .token.entity, .token.url, .language-css .token.string, .style .token.string { color: var(--keyword); }
+        .token.atrule, .token.attr-value, .token.keyword { color: var(--keyword); }
+        .token.function, .token.class-name { color: var(--function); }
+        .token.reg, .token.important, .token.variable { color: var(--type); }
+
+        /* Style the copy button from the Prism plugin */
+        div.code-toolbar > .toolbar .toolbar-item > button {
+            font-family: 'VT323', monospace;
+            background: var(--background);
+            color: var(--foreground);
+            border: 1px solid var(--foreground);
+            box-shadow: none;
+            border-radius: 0;
+            text-shadow: 0 0 5px var(--glow);
+            transition: all 0.2s ease-in-out;
+            padding: 5px 10px;
+            font-size: 1.1em;
+        }
+
+        div.code-toolbar > .toolbar .toolbar-item > button:hover {
+            background: var(--foreground);
+            color: var(--background);
+            text-shadow: none;
+        }
+
     </style>
 </head>
 <body>
@@ -247,15 +284,7 @@
             </div>
             
             <div class="code-block">
-<pre><strong>// C Code Example</strong>
-#include &lt;stdio.h&gt;
-
-int main()
-{
-    long x = <span id="codeNumber"></span>;
-    puts((void *)&x);
-    return (0);
-}</pre>
+                <pre class="language-c"><code id="codeOutput"></code></pre>
             </div>
         </div>
         
@@ -269,6 +298,15 @@ int main()
         </div>
     </div>
 
+    <!-- Prism.js Core & Components -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+    
+    <!-- Prism.js Toolbar and Copy-to-Clipboard Plugin -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/toolbar/prism-toolbar.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+
+
     <script>
         const textInput = document.getElementById('textInput');
         const result = document.getElementById('result');
@@ -276,24 +314,16 @@ int main()
         const decimalResult = document.getElementById('decimalResult');
         const hexResult = document.getElementById('hexResult');
         const charBreakdown = document.getElementById('charBreakdown');
-        const codeNumber = document.getElementById('codeNumber');
+        const codeOutput = document.getElementById('codeOutput');
 
-        textInput.addEventListener('input', function() {
-            const text = this.value;
-            
+        function updateConverter(text) {
             if (text.length === 0) {
                 result.style.display = 'none';
                 warning.style.display = 'none';
                 return;
             }
 
-            if (text.length > 8) {
-                warning.style.display = 'block';
-                result.style.display = 'none';
-                return;
-            }
-
-            if (text.includes('\0')) {
+            if (text.length > 8 || text.includes('\0')) {
                 warning.style.display = 'block';
                 result.style.display = 'none';
                 return;
@@ -302,7 +332,6 @@ int main()
             let number = 0n;
             let breakdown = '';
             
-            // Build the number by placing each character in the correct byte position (Little-Endian)
             for (let i = 0; i < text.length; i++) {
                 const charCode = text.charCodeAt(i);
                 number += BigInt(charCode) << BigInt(i * 8);
@@ -319,15 +348,36 @@ int main()
             decimalResult.textContent = number.toString();
             hexResult.textContent = '0x' + hexStr;
             charBreakdown.innerHTML = breakdown;
-            codeNumber.textContent = number.toString() + 'L';
+            
+            // Generate the C code string
+            const cCode = `// C Code Example
+#include <stdio.h>
+
+int main()
+{
+    // '${text}' as a 64-bit little-endian integer
+    long x = ${number.toString()}L;
+    
+    puts((void *)&x);
+    return (0);
+}`;
+            
+            // Update the code block's content
+            codeOutput.textContent = cCode;
+            
+            // Re-highlight the block with Prism
+            Prism.highlightElement(codeOutput);
             
             result.style.display = 'block';
             warning.style.display = 'block';
-        });
+        }
+
+        textInput.addEventListener('input', (e) => updateConverter(e.target.value));
 
         // Initialize with a default value on page load
-        textInput.value = 'urmom';
-        textInput.dispatchEvent(new Event('input'));
+        const initialValue = 'urmom';
+        textInput.value = initialValue;
+        updateConverter(initialValue);
     </script>
 </body>
 </html>
